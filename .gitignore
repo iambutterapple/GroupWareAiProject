@@ -1,0 +1,22 @@
+﻿# Maven build output
+/target/
+
+# Local database
+/data/
+*.mv.db
+*.trace.db
+
+# Python virtual environments and cache
+ai-chatbot/.venv/
+__pycache__/
+*.py[cod]
+
+# IDE and OS files
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.metadata/
