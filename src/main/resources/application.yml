@@ -1,20 +1,34 @@
 ﻿spring:
   application:
     name: groupware
-  datasource:
-    url: jdbc:h2:file:./data/groupware;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: ""
   jpa:
+    # Hibernate가 MEMBER 테이블을 준비한 뒤 data.sql을 실행합니다.
+    defer-datasource-initialization: true
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: update
     open-in-view: false
     show-sql: true
+  datasource:
+    # 실행 작업 폴더 아래 data/groupware.mv.db를 사용하는 로컬 H2 연결입니다.
+    url: jdbc:h2:file:./data/groupware;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      # 파일 DB에서도 시작할 때 data.sql을 실행합니다.
+      mode: always
   h2:
     console:
       enabled: true
       path: /h2-console
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 30m # 세션이 30분 동안 사용되지 않으면 만료됩니다.
+groupware:
+  security:
+    # 자동 로그인 쿠키 서명에 쓰는 키입니다. 운영에서는 환경변수로 비밀값을 지정하세요.
+    remember-key: ${GROUPWARE_REMEMBER_KEY:local-development-remember-key-change-before-deployment}

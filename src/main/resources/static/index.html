@@ -10,6 +10,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- 왼쪽 메뉴입니다. data-section은 app.js가 이동할 영역을 찾는 데 사용합니다. -->
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="/" aria-label="GroupWare 홈">
         <span class="brand-mark">G</span><span class="brand-name">group<span>ware</span></span>
@@ -34,14 +35,16 @@
     </aside>
 
     <main class="main-area" id="dashboard">
+      <!-- 상단 메뉴와 프로필 영역입니다. 로그아웃 버튼은 app.js에서 추가합니다. -->
       <header class="topbar">
         <button class="icon-button menu-toggle" id="menuToggle" aria-label="메뉴 열기">☰</button>
         <div class="breadcrumbs">워크스페이스 <span>/</span> <b>대시보드</b></div>
-        <div class="top-actions"><button class="icon-button search-button" aria-label="검색">⌕</button><button class="search-label">빠른 검색 <kbd>⌘ K</kbd></button><button class="icon-button notification-button" aria-label="알림">♧<i></i></button><span class="top-divider"></span><button class="profile-button"><span class="avatar avatar-blue">김</span><span class="profile-copy"><b>김민준</b><small>일반 사용자</small></span><span class="chevron">⌄</span></button></div>
+        <div class="top-actions"><button class="icon-button search-button" aria-label="검색">⌕</button><button class="search-label">빠른 검색 <kbd>⌘ K</kbd></button><button class="icon-button notification-button" aria-label="알림">♧<i></i></button><span class="top-divider"></span><button class="profile-button"><span class="avatar avatar-blue" id="profileInitial">·</span><span class="profile-copy"><b id="profileName">회원 정보</b><small id="profileDetails">불러오는 중</small></span><span class="chevron">⌄</span></button></div>
       </header>
 
+      <!-- 현재 카드와 목록은 화면 구성용 샘플입니다. 업무 API 연결 시 데이터를 교체하세요. -->
       <section class="content">
-        <div class="welcome-row"><div><div class="eyebrow" id="todayLabel">MONDAY, JUNE 17</div><h1>안녕하세요, 민준님 <span class="wave">✦</span></h1><p class="welcome-sub">오늘도 좋은 하루 보내세요. 오늘의 업무를 확인해 볼까요?</p></div><button class="primary-button" id="createButton"><span>＋</span> 새로 만들기 <span class="button-caret">⌄</span></button></div>
+        <div class="welcome-row"><div><div class="eyebrow" id="todayLabel">MONDAY, JUNE 17</div><h1><span id="welcomeName">안녕하세요</span> <span class="wave">✦</span></h1><p class="welcome-sub">오늘도 좋은 하루 보내세요. 오늘의 업무를 확인해 볼까요?</p></div><button class="primary-button" id="createButton"><span>＋</span> 새로 만들기 <span class="button-caret">⌄</span></button></div>
 
         <div class="stats-grid">
           <article class="stat-card"><div class="stat-top"><span>내 결재 대기</span><span class="stat-icon purple">▤</span></div><div class="stat-number">03 <small>건</small></div><div class="stat-foot"><span class="trend neutral">확인 필요</span><span>결재함에서 확인</span></div></article>

@@ -1,0 +1,45 @@
+package com.groupware.user;
+
+import java.util.Map;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@RestController
+public class LoginController {
+	
+	private final UserService userService;
+	public record MeResponse(
+			String sabun,
+			String name,
+			String buseo,
+			String job
+			) {};
+    // 로그인과 로그아웃 POST 요청에 필요한 CSRF 토큰을 화면에 전달합니다.
+    // 화면은 응답의 headerName을 헤더 이름으로, token을 헤더 값으로 사용합니다.
+    @GetMapping("/api/csrf")
+    public Map<String, String> csrf(CsrfToken token) {
+        return Map.of("headerName", token.getHeaderName(), "token", token.getToken());
+    }
+    
+    
+    @GetMapping("/api/me")
+    public MeResponse me(Authentication authentication) {
+    	String sabun = authentication.getName();
+    	
+    	User member = userService.findMember(sabun);
+    	
+    	return new MeResponse(
+    			member.getSabun()
+    			,member.getName()
+    			,member.getBuseo()
+    			,member.getJob()
+    			);
+    }
+    
+}

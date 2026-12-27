@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 | GroupWare</title>
+  <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+  <main class="login-layout">
+    <section class="intro" aria-label="GroupWare 소개">
+      <div class="brand"><span class="mark">G</span> groupware</div>
+      <div class="intro-copy"><p class="eyebrow">WORKSPACE PORTAL</p><h1>함께하는 업무의 시작</h1><p>결재, 메일, 메신저와 사내 소식을 한곳에서 확인하세요.</p></div>
+      <div class="decor" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+    <section class="form-area">
+      <div class="form-card">
+        <div class="mobile-brand brand"><span class="mark">G</span> groupware</div>
+        <p class="label">ACCOUNT</p>
+        <h2>로그인</h2>
+        <p class="description">GroupWare 계정으로 업무 포털에 접속하세요.</p>
+        <!-- 아래 입력값의 name은 Java의 로그인 설정(sabun, password)과 일치해야 합니다. -->
+        <form id="loginForm">
+          <label for="userId">사번</label>
+          <input id="userId" name="sabun" autocomplete="username" placeholder="사번을 입력하세요" required>
+          <label for="password">비밀번호</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+          <!-- 선택하면 JavaScript가 remember-me 값을 로그인 요청에 추가합니다. -->
+          <div class="remember">
+            <input id="rememberLogin" type="checkbox" name="remember">
+            <label for="rememberLogin">30일 동안 자동 로그인</label>
+          </div>
+          <button type="submit">로그인</button>
+          <p id="message" role="status" class="message"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script>
+    // 폼의 기본 페이지 이동을 막고 서버 응답에 따라 화면을 전환합니다.
+    document.getElementById('loginForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const message = document.getElementById('message');
+      const button = this.querySelector('button');
+      button.disabled = true; // 응답을 기다리는 동안 중복 요청을 방지합니다.
+      message.textContent = '';
+      try {
+        // 다른 사이트가 사용자를 대신해 POST를 보내지 못하도록 CSRF 토큰을 받습니다.
+        const csrfResponse = await fetch('/api/csrf');
+        if (!csrfResponse.ok) throw new Error('CSRF token unavailable');
+        const csrf = await csrfResponse.json();
+        // Spring Security의 폼 로그인은 URL 인코딩된 sabun/password 값을 받습니다.
+        const fields = new URLSearchParams({ sabun: this.sabun.value, password: this.password.value });
+        if (document.getElementById('rememberLogin').checked) fields.set('remember-me', 'true');
+        // 토큰은 헤더에, 로그인 입력값은 요청 본문에 담습니다.
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { [csrf.headerName]: csrf.token },
+          body: fields
+        });
+        // 200이면 대시보드로 이동하고, 401/403이면 화면에 안내를 표시합니다.
+        if (response.ok) {
+          window.location.href = '/dashboard';
+        } else if (response.status === 401 || response.status === 403) {
+          message.textContent = '사번 또는 비밀번호를 확인해 주세요.';
+        } else {
+          message.textContent = '로그인 요청을 처리하지 못했습니다.';
+        }
+      } catch (error) {
+        message.textContent = '서버에 연결할 수 없습니다.';
+      } finally {
+        // 성공과 실패 모두 버튼을 다시 사용할 수 있도록 복구합니다.
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
