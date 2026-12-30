@@ -3,3 +3,58 @@
 @media(max-width:1100px){.sidebar{width:220px}.main-area{margin-left:220px}.topbar{padding:0 25px}.content{padding:30px 25px}.dashboard-grid{grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr)}.panel{padding:15px 13px}.stats-grid{gap:10px}.stat-card{padding:14px}}
 @media(max-width:800px){.sidebar{transform:translateX(-100%);transition:transform .25s ease;width:260px;box-shadow:8px 0 25px #1a264214}.sidebar.open{transform:translateX(0)}.main-area{margin-left:0}.menu-toggle{display:inline-block;margin-right:10px}.topbar{height:60px;padding:0 17px;justify-content:flex-start}.breadcrumbs{flex:1}.top-actions{gap:2px}.search-label,.profile-copy,.profile-button>.chevron,.top-divider{display:none}.content{padding:25px 17px 15px}.dashboard-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approval-panel{order:0}.schedule-panel{order:1}.board-panel{order:2}.activity-panel{order:3}.overlay.show{display:block;position:fixed;inset:0;background:#10182866;z-index:4}.welcome-row h1{font-size:22px}.welcome-sub{font-size:11px}}
 @media(max-width:420px){.content{padding:21px 12px 12px}.topbar{padding:0 10px}.stats-grid{gap:8px}.stat-card{padding:12px}.stat-number{font-size:22px}.panel{padding:15px 12px}.welcome-row{align-items:flex-start;gap:8px}.primary-button{padding:0 9px;font-size:10px}.welcome-row h1{font-size:20px}.welcome-sub{max-width:240px;line-height:1.6}.page-footer{gap:9px;font-size:8px}}
+
+/* 권한에 따라 표시되는 관리 메뉴 */
+[hidden] { display: none !important; }
+.admin-menu summary { height: 42px; padding: 0 10px; display: flex; align-items: center; gap: 12px; border-radius: 8px; color: #778193; font-size: 13px; cursor: pointer; list-style: none; }
+.admin-menu summary::-webkit-details-marker { display: none; }
+.admin-menu summary::after { content: ''; width: 7px; height: 7px; margin-left: auto; border-right: 1.5px solid #929bac; border-bottom: 1.5px solid #929bac; transform: rotate(45deg); transition: transform .18s; }
+.admin-menu[open] summary::after { transform: rotate(225deg); }
+.admin-menu summary:hover { background: #f8f8fc; color: #353d4b; }
+.admin-menu.current summary { background: var(--purple-light); color: #5e53cf; font-weight: 600; }
+.admin-menu.current summary .nav-icon { color: #6659d8; }
+.admin-submenu { margin: 5px 0 8px 18px; padding-left: 10px; border-left: 1px solid #e5e7f0; }
+.admin-submenu button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 35px; margin: 2px 0; padding: 0 9px; border: 0; background: transparent; text-align: left; color: #778193; border-radius: 7px; font-size: 12px; }
+.admin-submenu button span { width: 16px; text-align: center; color: #929bac; font-size: 15px; }
+.admin-submenu button:hover { background: #f8f8fc; color: #353d4b; }
+.admin-submenu button.selected { background: #f0efff; color: #5e53cf; font-weight: 600; }
+.admin-submenu button.selected span { color: #6659d8; }
+.admin-menu summary:focus-visible, .admin-submenu button:focus-visible { outline: 2px solid #6558db; outline-offset: 2px; }
+.admin-workspace .panel { padding: 24px; }
+
+/* 직원 관리와 등록 창 */
+.admin-workspace h1 { margin: 17px 0 4px; font-size: 26px; letter-spacing: -1px; }
+#adminPageDescription { color: #748094; margin: 0 0 24px; }
+.members-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0 16px; border-top: 1px solid var(--line); }
+.members-kicker { color: #6558db; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+.members-toolbar h2, .member-dialog h2 { margin: 5px 0; font-size: 21px; letter-spacing: -.8px; }
+.members-toolbar p, .member-dialog-head + p { margin: 0; color: #697589; font-size: 13px; line-height: 1.6; }
+.member-primary, .member-secondary, .member-close { border: 0; border-radius: 9px; font-weight: 600; }
+.member-primary { padding: 11px 17px; color: #fff; background: #6054d3; box-shadow: 0 3px 9px #6054d32b; white-space: nowrap; }
+.member-primary:hover { background: #5044c0; }
+.member-primary:disabled { opacity: .65; cursor: wait; }
+.member-secondary { padding: 10px 17px; background: #fff; border: 1px solid #dce1ea; color: #475467; }
+#memberListMessage { color: #697589; font-size: 13px; }
+#memberListArea table { border: 1px solid var(--line); border-radius: 8px; }
+#memberListArea th, #memberListArea td { font-size: 13px; padding: 13px 12px; }
+.member-dialog { border: 1px solid #e7e9f2; border-radius: 20px; width: min(540px, calc(100% - 28px)); max-height: calc(100% - 32px); padding: 26px; color: var(--ink); box-shadow: 0 22px 80px #20264b38; }
+.member-dialog::backdrop { background: #18223070; backdrop-filter: blur(3px); }
+.member-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+.member-dialog h2 { font-size: 25px; }
+.member-close { background: #f2f3f8; color: #687386; width: 32px; height: 32px; font-size: 23px; line-height: 1; }
+.member-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 22px 0 12px; }
+.member-fields label { display: block; color: #344054; font-size: 13px; font-weight: 600; }
+.member-fields label span { color: #6558db; }
+.member-fields input, .member-fields select { width: 100%; margin-top: 7px; border: 1px solid #dce1ea; border-radius: 9px; background: #fff; padding: 11px 12px; color: var(--ink); font: inherit; font-weight: 400; }
+.member-fields input::placeholder { color: #929bad; }
+.member-fields input:focus, .member-fields select:focus { outline: 2px solid #c5c0ff; border-color: #6558db; }
+.member-fields select { cursor: pointer; }
+.member-full { grid-column: 1 / -1; }
+.member-note { background: #f4f2ff; color: #5146b3; padding: 10px 12px; border-radius: 8px; font-size: 12px; }
+.member-error { color: #b42318; background: #fff1f0; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.member-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); padding-top: 17px; margin-top: 17px; }
+@media (max-width: 480px) {
+  .members-toolbar { align-items: flex-start; flex-direction: column; }
+  .member-dialog { padding: 19px; border-radius: 15px; }
+  .member-fields { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,11 @@
 package com.groupware.config;
 
+import com.groupware.user.User;
+import com.groupware.user.UserRepository;
 import com.groupware.user.UserService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,10 +16,22 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
 
+@RequiredArgsConstructor
 @Configuration
 public class SecurityConfig {
     // 입력한 비밀번호를 저장된 BCrypt 해시와 비교할 때 사용하는 객체입니다.
     // BCrypt는 같은 비밀번호도 매번 다른 해시를 만들 수 있어 문자열 직접 비교를 하지 않습니다.
+	private final UserRepository userRepository;
+
+	/*
+	public User enterUser(User user) {
+		String pass = user.getPassword();
+		pass = passwordEncoder().encode(pass);
+		user.setPassword(pass);
+		return userRepository.save(user);
+	}*/
+	
+	
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -36,6 +53,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/", "/login.html", "/login/**", "/css/**", "/js/**", "/api/csrf", "/error", "/h2-console/**").permitAll()
+                .requestMatchers("/api/members/**").hasAnyRole("MANAGER","ADMIN")
                 .anyRequest().authenticated())
             // POST 요청은 CSRF 토큰을 검사합니다. H2 콘솔 예외는 로컬 개발용입니다.
             .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))

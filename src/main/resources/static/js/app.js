@@ -22,19 +22,156 @@ async function loadMyProfile() {
     const member = await response.json();
     document.getElementById('profileInitial').textContent = member.name?.charAt(0) || '·';
     document.getElementById('profileName').textContent = member.name || '회원';
-    document.getElementById('profileDetails').textContent = [member.buseo, member.job].filter(Boolean).join(' · ');
+    document.getElementById('profileDetails').textContent = [departmentName(member.buseo), jobName(member.job)].filter(Boolean).join(' · ');
     document.getElementById('welcomeName').textContent = member.name ? `안녕하세요, ${member.name}님` : '안녕하세요';
+    // 메뉴 표시는 화면 편의 기능입니다. 실제 API 권한은 서버에서 검사해야 합니다.
+    document.getElementById('adminMenu').hidden = !['02', '03'].includes(member.manager);
+    document.getElementById('adminCaption').hidden = !['02', '03'].includes(member.manager);
+    document.querySelector('.admin-only').hidden = member.manager !== '03';
   } catch (error) {
     document.getElementById('profileDetails').textContent = '정보 조회 실패';
     showToast('회원 정보를 불러오지 못했습니다.');
   }
 }
 loadMyProfile();
+const adminPages = {
+  members: ['직원 관리', '직원 등록, 수정, 퇴사 처리를 연결할 화면입니다.'],
+  approval: ['전자결재 설정', '결재 관련 관리 기능을 연결할 화면입니다.'],
+  schedule: ['일정 관리', '공용 일정 관리 기능을 연결할 화면입니다.'],
+  board: ['공지 관리', '공지 등록과 수정 기능을 연결할 화면입니다.'],
+  system: ['시스템·권한 관리', '프로그램 설정과 권한 관리 기능을 연결할 화면입니다.']
+};
+async function loadMembers() {
+  const body = document.getElementById('memberListBody');
+  const message = document.getElementById('memberListMessage');
+  body.replaceChildren();
+  message.textContent = '직원 목록을 불러오는 중입니다.';
+  try {
+    const response = await fetch('/api/members');
+    if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error('직원 목록 조회 실패');
+    }
+    const members = await response.json();
+    for (const member of members) {
+      const row = document.createElement('tr');
+      for (const value of [member.sabun, member.name, departmentName(member.buseo), jobName(member.job)]) {
+        const cell = document.createElement('td');
+        cell.textContent = value || '—';
+        row.appendChild(cell);
+      }
+      body.appendChild(row);
+    }
+    message.textContent = members.length ? '' : '등록된 직원이 없습니다.';
+  } catch (error) {
+    message.textContent = '직원 목록을 불러오지 못했습니다.';
+  }
+}
+
+// 직원 등록 창에서 입력한 정보를 서버에 전달합니다.
+const memberDialog = document.getElementById('memberDialog');
+const memberForm = document.getElementById('memberForm');
+// 저장된 부서 코드를 화면에 표시할 이름으로 바꿉니다. 기존 부서명도 그대로 표시합니다.
+function departmentName(code) {
+  const oldCodes = { '01': 'MGT', '02': 'MKT', '03': 'DEV', '04': 'SALES', '05': 'HR' };
+  const currentCode = oldCodes[code] || code;
+  const option = Array.from(document.getElementById('departmentSelect').options)
+    .find(item => item.value === currentCode && item.value);
+  return option ? option.textContent : code;
+}
+function jobName(code) {
+  const option = Array.from(document.getElementById('jobSelect').options)
+    .find(item => item.value === code && item.value);
+  return option ? option.textContent : code;
+}
+const memberFormError = document.getElementById('memberFormError');
+const submitMemberForm = document.getElementById('submitMemberForm');
+function closeMemberDialog() { memberDialog.close(); }
+document.getElementById('openMemberForm').addEventListener('click', () => {
+  memberForm.reset();
+  memberFormError.hidden = true;
+  memberDialog.showModal();
+});
+document.getElementById('closeMemberForm').addEventListener('click', closeMemberDialog);
+document.getElementById('cancelMemberForm').addEventListener('click', closeMemberDialog);
+memberDialog.addEventListener('close', () => memberForm.reset());
+memberForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(memberForm);
+  memberFormError.hidden = true;
+  function showFormError(message) {
+    memberFormError.textContent = message;
+    memberFormError.hidden = false;
+  }
+  if (form.get('password') !== form.get('confirmPassword')) {
+    showFormError('비밀번호가 서로 일치하지 않습니다.');
+    return;
+  }
+  if (new TextEncoder().encode(form.get('password')).length > 72) {
+    showFormError('비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.');
+    return;
+  }
+  const member = {
+    name: form.get('name').trim(), email: form.get('email').trim(),
+    buseo: form.get('buseo').trim(), job: form.get('job').trim(),
+    password: form.get('password'), manager: '01', status: 'ACTIVE'
+  };
+  if (!member.name || !member.buseo || !member.job) {
+    showFormError('이름, 부서, 직책을 입력해 주세요.');
+    return;
+  }
+  submitMemberForm.disabled = true;
+  submitMemberForm.textContent = '등록 중…';
+  try {
+    const tokenResponse = await fetch('/api/csrf');
+    if (!tokenResponse.ok || tokenResponse.redirected) throw new Error('로그인 상태를 확인해 주세요.');
+    const csrf = await tokenResponse.json();
+    const response = await fetch('/api/members', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+      body: JSON.stringify(member)
+    });
+    if (response.redirected || response.status === 401) throw new Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+    if (response.status === 403) throw new Error('등록 권한이 없거나 요청이 만료되었습니다. 다시 로그인해 주세요.');
+    if (response.status === 409) throw new Error('이미 등록된 이메일 또는 사번입니다. 정보를 확인해 주세요.');
+    if (response.status === 400) throw new Error('입력 정보가 올바르지 않습니다. 부서, 직책, 비밀번호를 확인해 주세요.');
+    if (!response.ok) throw new Error(`서버에서 등록하지 못했습니다. (HTTP ${response.status}) STS 콘솔의 오류를 확인해 주세요.`);
+    closeMemberDialog();
+    showToast('직원 등록이 완료되었습니다.');
+    await loadMembers();
+  } catch (error) {
+    showFormError(error instanceof TypeError ? '서버에 연결하지 못했습니다. 다시 시도해 주세요.' : error.message);
+  } finally {
+    submitMemberForm.disabled = false;
+    submitMemberForm.textContent = '직원 등록';
+  }
+});
+document.querySelectorAll('[data-admin-page]').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('[data-admin-page]').forEach(item => item.classList.toggle('selected', item === button));
+  document.getElementById('adminMenu').classList.add('current');
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  const page = adminPages[button.dataset.adminPage];
+  document.getElementById('adminPageTitle').textContent = page[0];
+  document.getElementById('adminPageDescription').textContent = page[1];
+  document.getElementById('dashboardContent').hidden = true;
+  document.getElementById('adminWorkspace').hidden = false;
+  document.getElementById('memberListArea').hidden = button.dataset.adminPage !== 'members';
+  if (button.dataset.adminPage === 'members') loadMembers();
+  closeMenu();
+  window.scrollTo(0, 0);
+}));
+function showDashboard() {
+  document.getElementById('adminMenu').classList.remove('current');
+  document.querySelectorAll('[data-admin-page]').forEach(item => item.classList.remove('selected'));
+  document.getElementById('dashboardContent').hidden = false;
+  document.getElementById('adminWorkspace').hidden = true;
+}
+document.getElementById('backToDashboard').addEventListener('click', showDashboard);
 // 브라우저의 현재 날짜를 대시보드 상단에 표시합니다.
 const today = new Date();
 document.getElementById('todayLabel').textContent = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(today).toUpperCase();
 // 메뉴 선택 상태를 바꾸고 해당 화면 영역으로 스크롤합니다.
 document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => {
+  showDashboard();
   document.querySelectorAll('.nav-item').forEach(link => link.classList.remove('active'));
   item.classList.add('active');
   if (window.innerWidth <= 800) closeMenu();

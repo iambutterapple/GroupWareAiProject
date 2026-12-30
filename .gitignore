@@ -13,6 +13,7 @@ __pycache__/
 
 # IDE and OS files
 .classpath
+.factorypath
 .project
 .settings/
 .idea/

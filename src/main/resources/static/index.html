@@ -27,9 +27,18 @@
         <div class="nav-caption">소통</div>
         <a class="nav-item" href="#board" data-section="board"><span class="nav-icon">▧</span>공지 게시판</a>
         <a class="nav-item" href="#community" data-section="community"><span class="nav-icon">◎</span>커뮤니티</a>
-        <div class="nav-caption">조직 관리</div>
-        <a class="nav-item" href="#members" data-section="members"><span class="nav-icon">♙</span>조직도 / 구성원</a>
-        <a class="nav-item" href="#admin" data-section="admin"><span class="nav-icon">⚙</span>관리자 설정</a>
+        <div class="nav-caption" id="adminCaption" hidden>관리</div>
+        <!-- /api/me의 manager 값이 02 또는 03일 때만 표시합니다. -->
+        <details class="admin-menu" id="adminMenu" hidden>
+          <summary><span class="nav-icon">⚙</span>관리 메뉴</summary>
+          <div class="admin-submenu">
+            <button type="button" data-admin-page="members"><span>♙</span>직원 관리</button>
+            <button type="button" data-admin-page="approval"><span>▤</span>전자결재 설정</button>
+            <button type="button" data-admin-page="schedule"><span>▦</span>일정 관리</button>
+            <button type="button" data-admin-page="board"><span>▧</span>공지 관리</button>
+            <button type="button" data-admin-page="system" class="admin-only" hidden><span>⚙</span>시스템·권한 관리</button>
+          </div>
+        </details>
       </nav>
       <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✦</span><b>무엇을 도와드릴까요?</b><p>업무 자료를 AI에게 물어보세요.</p><button class="help-button" id="askAi">AI 도우미 열기 <span>↗</span></button></div><div class="sidebar-foot">GROUPWARE <span>v0.1.0</span></div></div>
     </aside>
@@ -43,7 +52,7 @@
       </header>
 
       <!-- 현재 카드와 목록은 화면 구성용 샘플입니다. 업무 API 연결 시 데이터를 교체하세요. -->
-      <section class="content">
+      <section class="content" id="dashboardContent">
         <div class="welcome-row"><div><div class="eyebrow" id="todayLabel">MONDAY, JUNE 17</div><h1><span id="welcomeName">안녕하세요</span> <span class="wave">✦</span></h1><p class="welcome-sub">오늘도 좋은 하루 보내세요. 오늘의 업무를 확인해 볼까요?</p></div><button class="primary-button" id="createButton"><span>＋</span> 새로 만들기 <span class="button-caret">⌄</span></button></div>
 
         <div class="stats-grid">
@@ -68,9 +77,69 @@
         </div>
         <footer class="page-footer"><span>© 2026 GroupWare</span><span>나에게 필요한 업무를 한곳에서</span><a href="#help">도움말</a></footer>
       </section>
+      <section class="content admin-workspace" id="adminWorkspace" hidden>
+        <div class="panel">
+          <button type="button" id="backToDashboard" class="text-link">← 대시보드</button>
+          <h1 id="adminPageTitle">직원 관리</h1>
+          <p id="adminPageDescription">관리 기능을 연결할 화면입니다.</p>
+          <div id="memberListArea" hidden>
+            <div class="members-toolbar">
+              <div><span class="members-kicker">PEOPLE DIRECTORY</span><h2>직원 목록</h2><p>등록된 직원 정보를 확인하고 새 직원을 추가하세요.</p></div>
+              <button type="button" class="member-primary" id="openMemberForm"><span aria-hidden="true">＋</span> 직원 등록</button>
+            </div>
+            <p id="memberListMessage" role="status"></p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>사번</th><th>이름</th><th>부서</th><th>직책</th></tr></thead>
+                <tbody id="memberListBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
   <div class="overlay" id="overlay"></div>
   <div class="toast" id="toast" role="status"></div>
+  <dialog class="member-dialog" id="memberDialog" aria-labelledby="memberDialogTitle" aria-describedby="memberDialogDescription">
+    <form id="memberForm">
+      <div class="member-dialog-head">
+        <div><span class="members-kicker">NEW MEMBER</span><h2 id="memberDialogTitle">새 직원 등록</h2></div>
+        <button type="button" class="member-close" id="closeMemberForm" aria-label="등록 창 닫기">×</button>
+      </div>
+      <p id="memberDialogDescription">직원 정보를 입력하세요. 사번은 등록할 때 자동으로 발급됩니다.</p>
+      <div class="member-fields">
+        <label>이름 <span>*</span><input name="name" required maxlength="50" placeholder="예: 김민지" autocomplete="name"></label>
+        <label>이메일 <span>*</span><input name="email" type="email" required maxlength="254" placeholder="name@company.com" autocomplete="email"></label>
+        <label>부서 <span>*</span>
+          <select name="buseo" id="departmentSelect" required>
+            <option value="" selected disabled>부서 선택</option>
+            <option value="MGT">경영지원팀</option>
+            <option value="MKT">마케팅팀</option>
+            <option value="DEV">개발팀</option>
+            <option value="SALES">영업팀</option>
+            <option value="HR">인사팀</option>
+          </select>
+        </label>
+        <label>직책 <span>*</span>
+          <select name="job" id="jobSelect" required>
+            <option value="" selected disabled>직책 선택</option>
+            <option value="STAFF">사원</option>
+            <option value="ASSOCIATE">대리</option>
+            <option value="MANAGER">과장</option>
+            <option value="DEPUTY_MANAGER">차장</option>
+            <option value="GENERAL_MANAGER">부장</option>
+            <option value="TEAM_LEAD">팀장</option>
+            <option value="CEO">대표</option>
+          </select>
+        </label>
+        <label class="member-full">초기 비밀번호 <span>*</span><input name="password" type="password" required minlength="8" maxlength="72" placeholder="8자 이상 입력" autocomplete="new-password"></label>
+        <label class="member-full">비밀번호 확인 <span>*</span><input name="confirmPassword" type="password" required autocomplete="new-password" placeholder="비밀번호를 다시 입력하세요"></label>
+      </div>
+      <p class="member-note">일반 사용자 권한으로 등록합니다.</p>
+      <p id="memberFormError" class="member-error" role="alert" hidden></p>
+      <div class="member-dialog-actions"><button type="button" class="member-secondary" id="cancelMemberForm">취소</button><button type="submit" class="member-primary" id="submitMemberForm">직원 등록</button></div>
+    </form>
+  </dialog>
 </body>
 </html>
