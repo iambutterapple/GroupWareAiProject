@@ -34,6 +34,51 @@
 .member-primary:hover { background: #5044c0; }
 .member-primary:disabled { opacity: .65; cursor: wait; }
 .member-secondary { padding: 10px 17px; background: #fff; border: 1px solid #dce1ea; color: #475467; }
+.member-edit-button { padding: 6px 13px; font-size: 12px; color: #6054d3; }
+.member-edit-button:hover { background: #f0efff; border-color: #c9c3ff; }
+.role-badge { display: inline-block; white-space: nowrap; color: #5146b3; background: #f0efff; border-radius: 20px; padding: 5px 10px; font-size: 11px; font-weight: 600; }
+#memberListBody td:last-child .member-edit-button + .member-edit-button { margin-left: 6px; }
+
+/* 관리 화면 */
+.admin-workspace { max-width: 1320px; padding-top: 30px; }
+.admin-workspace > .panel {
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #e6e5f4;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 100% 0%, #e5e0ff 0%, transparent 35%),
+              linear-gradient(180deg, #f5f2ff 0, #fff 210px);
+  box-shadow: 0 12px 36px #3830660c;
+}
+#backToDashboard { display: inline-flex; align-items: center; border: 1px solid #dedaf4; background: #ffffffb8; border-radius: 20px; padding: 7px 12px; font-size: 12px; }
+.admin-workspace h1 { font-size: clamp(26px, 3vw, 36px); color: #292346; letter-spacing: -1.6px; margin: 18px 0 6px; }
+#adminPageDescription { font-size: 14px; color: #706c86; margin-bottom: 26px; }
+.members-toolbar { border: 0; border-radius: 16px 16px 0 0; padding: 20px 20px 16px; background: #fff; }
+.members-kicker { display: inline-block; color: #6554c0; font-size: 10px; letter-spacing: 1.5px; }
+.members-toolbar h2 { font-size: 23px; color: #292346; }
+.members-toolbar p { color: #68677d; }
+#memberListArea .table-wrap { border: 1px solid #e7e5f1; border-radius: 14px; background: #fff; }
+#memberListArea table { border: 0; border-radius: 0; min-width: 650px; }
+#memberListArea th { color: #655d80; background: #f4f1ff; font-size: 12px; font-weight: 700; padding: 14px 15px; }
+#memberListArea td { color: #4b4961; font-size: 13px; padding: 16px 15px; border-bottom: 1px solid #f0eef7; }
+#memberListArea td:first-child { font-variant-numeric: tabular-nums; color: #77718e; }
+#memberListArea tbody tr:last-child td { border-bottom: 0; }
+#memberListArea tbody tr:hover { background: #faf8ff; }
+.role-badge { background: #eee9ff; color: #5140a9; padding: 6px 11px; }
+.member-primary { background: linear-gradient(135deg, #765ce4, #5947c3); box-shadow: 0 5px 13px #6652cf38; border-radius: 11px; padding: 11px 18px; }
+.member-primary:hover { background: linear-gradient(135deg, #654bd4, #4936b4); }
+.member-edit-button { border-color: #ded8f6; background: #fff; border-radius: 9px; }
+.member-dialog { border: 1px solid #e0dbf4; border-radius: 22px; padding: 28px; background: linear-gradient(160deg, #f3efff, #fff 190px); box-shadow: 0 24px 75px #29204d40; }
+.member-dialog-head { border-bottom: 1px solid #e7e2f5; padding-bottom: 14px; margin-bottom: 12px; }
+.member-dialog h2 { color: #292346; }
+.member-dialog::backdrop { background: #24203e66; backdrop-filter: blur(4px); }
+.member-fields input, .member-fields select { border-color: #ddd9ed; border-radius: 10px; }
+.member-note { background: #f0ebff; border-left: 3px solid #8c76e4; color: #51448a; border-radius: 9px; line-height: 1.6; }
+.member-secondary:focus-visible, .member-primary:focus-visible, .member-close:focus-visible { outline: 3px solid #a99af3; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .admin-workspace > .panel { padding: 17px; border-radius: 16px; }
+  .members-toolbar { padding: 16px 0; }
+  .member-dialog { padding: 19px; }
+}
 #memberListMessage { color: #697589; font-size: 13px; }
 #memberListArea table { border: 1px solid var(--line); border-radius: 8px; }
 #memberListArea th, #memberListArea td { font-size: 13px; padding: 13px 12px; }

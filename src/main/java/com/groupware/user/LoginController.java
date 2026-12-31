@@ -6,7 +6,9 @@ import java.util.Map;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -59,5 +61,22 @@ public class LoginController {
 
     	return "직원 등록이 완료되었습니다.";
     }
-    
+    @PutMapping("/api/members/{id}")
+    public String updateUser(
+            @PathVariable("id") String id,
+            @RequestBody User user) {
+
+    	userService.updateUser(id, user);
+    	
+    	return "직원 수정이 완료되었습니다.";
+    }
+    @PutMapping("/api/members/{id}/role")
+    public String updateRole(
+    		@PathVariable("id") String id,
+    		@RequestBody User user) {
+    	
+    	userService.updateRole(id, user);
+    	
+    	return "권한이 변경 되었습니다.";
+    }
 }

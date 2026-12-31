@@ -53,6 +53,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD).permitAll()
                 .requestMatchers("/", "/login.html", "/login/**", "/css/**", "/js/**", "/api/csrf", "/error", "/h2-console/**").permitAll()
+                .requestMatchers("/api/members/{id}/role").hasRole("ADMIN")
                 .requestMatchers("/api/members/**").hasAnyRole("MANAGER","ADMIN")
                 .anyRequest().authenticated())
             // POST 요청은 CSRF 토큰을 검사합니다. H2 콘솔 예외는 로컬 개발용입니다.
@@ -79,4 +80,5 @@ public class SecurityConfig {
                 .logoutSuccessHandler((request, response, authentication) -> response.setStatus(200)));
         return http.build();
     }
+    
 }

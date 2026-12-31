@@ -5,8 +5,10 @@ import java.time.format.DateTimeFormatter;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.security.core.userdetails.User.UserBuilder;
@@ -36,7 +38,9 @@ public class UserService implements UserDetailsService {
     	    String sabun,
     	    String name,
     	    String buseo,
-    	    String job
+    	    String job,
+            String email,
+            String manager
     	) {}
     
     @Override
@@ -91,7 +95,9 @@ public class UserService implements UserDetailsService {
                     user.getSabun(),
                     user.getName(),
                     user.getBuseo(),
-                    user.getJob()
+                    user.getJob(),
+                    user.getEmail(),
+                    user.getManager()
             );
 
             result.add(member);
@@ -143,5 +149,56 @@ public class UserService implements UserDetailsService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "등록 정보가 기존 데이터와 충돌합니다.", exception);
         }
+    }
+    public  User updateUser(String sabun,User user) {
+    	
+    	
+    	User findsabun = userRepository.findById(sabun).orElseThrow(()->new IllegalArgumentException("데이터가 없습니다."));
+    	
+    	Map<String, Integer> map = new HashMap<String, Integer>();
+    	
+    	map.put("STAFF", 1);
+    	map.put("ASSOCIATE", 2);
+    	map.put("MANAGER", 3);
+    	map.put("DEPUTY_MANAGER", 4);
+    	map.put("GENERAL_MANAGER", 5);
+    	if (!map.containsKey(findsabun.getJob()) || !map.containsKey(user.getJob())) {
+    	    throw new IllegalArgumentException("직급을 확인해 주세요.");
+    	}
+
+    	int oldJob = map.get(findsabun.getJob()); // 기존 직급
+    	int newJob = map.get(user.getJob());     // 변경 직급
+
+    	if (newJob < oldJob) 
+    	    throw new IllegalArgumentException("기존보다 낮은 직급으로 변경할 수 없습니다.");
+    	
+    	LocalDateTime today = LocalDateTime.now();
+    	String todaydate = today.format(DateTimeFormatter.BASIC_ISO_DATE);
+    	
+    	findsabun.setBuseo(user.getBuseo());
+    	findsabun.setEmail(user.getEmail());
+    	findsabun.setJob(user.getJob());
+    	findsabun.setName(user.getName());
+    	findsabun.setUpdateDate(LocalDateTime.now());
+    	
+    	return userRepository.save(findsabun);
+    }
+    public void updateRole(String sabun,User user) {
+    	
+    	User findsabun = userRepository.findById(sabun).orElseThrow(()->new IllegalArgumentException("데이터가 없습니다."));
+    	
+       	Set<String> allowedRoles = Set.of("01","02");
+
+        if ("03".equals(findsabun.getManager())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "프로그램 관리자 권한은 별도로 관리합니다.");
+        }
+    	
+       	if(user.getManager() == null || !allowedRoles.contains(user.getManager()))
+    		throw new IllegalArgumentException("유효하지 않는 코드입니다.");
+    	
+    	findsabun.setManager(user.getManager());
+    	
+    	userRepository.save(findsabun);
+    	
     }
 }
